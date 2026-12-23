@@ -1,0 +1,222 @@
+===== 3) 重试 docker compose up -d --build（2026-12-23 15:37:30）=====
+ Image test-backend Building 
+ Image test-frontend Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 981B 0.0s done
+#1 DONE 0.0s
+
+#2 [backend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.01kB done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 623B done
+#3 DONE 0.0s
+
+#4 [backend internal] load metadata for docker.io/library/python:3.13-slim
+#4 ...
+
+#5 [frontend internal] load metadata for docker.io/library/nginx:alpine
+#5 DONE 0.2s
+
+#4 [backend internal] load metadata for docker.io/library/python:3.13-slim
+#4 DONE 0.2s
+
+#6 [frontend internal] load metadata for docker.io/library/node:24-alpine
+#6 DONE 0.2s
+
+#7 [backend internal] load .dockerignore
+#7 transferring context: 136B done
+#7 DONE 0.0s
+
+#8 [frontend internal] load .dockerignore
+#8 transferring context: 92B done
+#8 DONE 0.0s
+
+#9 [backend 1/6] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#9 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
+#9 DONE 0.0s
+
+#10 [frontend stage-1 1/3] FROM docker.io/library/nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+#10 resolve docker.io/library/nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 0.0s done
+#10 DONE 0.0s
+
+#11 [frontend build 1/6] FROM docker.io/library/node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+#11 resolve docker.io/library/node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f 0.0s done
+#11 DONE 0.0s
+
+#12 [frontend internal] load build context
+#12 transferring context: 1.74kB done
+#12 DONE 0.0s
+
+#13 [backend internal] load build context
+#13 transferring context: 2.48kB done
+#13 DONE 0.0s
+
+#14 [backend 2/6] WORKDIR /app
+#14 CACHED
+
+#15 [backend 3/6] COPY requirements.txt ./
+#15 CACHED
+
+#16 [frontend build 6/6] RUN npm run build
+#16 CACHED
+
+#17 [frontend build 3/6] COPY package.json package-lock.json ./
+#17 CACHED
+
+#18 [frontend stage-1 2/3] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#18 CACHED
+
+#19 [frontend build 4/6] RUN npm ci --no-audit --no-fund
+#19 CACHED
+
+#20 [frontend build 2/6] WORKDIR /web
+#20 CACHED
+
+#21 [frontend build 5/6] COPY . .
+#21 CACHED
+
+#22 [frontend stage-1 3/3] COPY --from=build /web/dist /usr/share/nginx/html
+#22 CACHED
+
+#23 [frontend] exporting to image
+#23 exporting layers done
+#23 exporting manifest sha256:d03ad08bc2838540e4817ff2b618bb45680f7f356cda01ac50bc0914239147d0 done
+#23 exporting config sha256:9204db8b51a2e6552357650f17e26688c827c521aa36d6281f863be2a905009a done
+#23 exporting attestation manifest sha256:bdf2e271ad78f6c9180c801b4abb3d4876095fa1f03ae6469c4cda1aea28e597 0.0s done
+#23 exporting manifest list sha256:0b977479314d764b7d44ab9b2ef99e4636a66a208a2aeadaef7e677a1e673edb 0.0s done
+#23 naming to docker.io/library/test-frontend:latest done
+#23 unpacking to docker.io/library/test-frontend:latest 0.0s done
+#23 DONE 0.1s
+
+#24 [frontend] resolving provenance for metadata file
+#24 DONE 0.0s
+
+#25 [backend 4/6] RUN pip install --no-cache-dir         -i https://pypi.tuna.tsinghua.edu.cn/simple         --retries 5 --timeout 60         -r requirements.txt
+#25 4.010 Looking in indexes: https://pypi.tuna.tsinghua.edu.cn/simple
+#25 7.291 Collecting fastapi>=0.115 (from -r requirements.txt (line 1))
+#25 7.711   Downloading fastapi-0.168.4-py3-none-any.whl (165 kB)
+#25 8.411 Collecting uvicorn>=0.30 (from uvicorn[standard]>=0.30->-r requirements.txt (line 2))
+#25 8.816   Downloading uvicorn-0.58.0-py3-none-any.whl (89 kB)
+#25 10.93 Collecting sqlalchemy>=2.0 (from -r requirements.txt (line 3))
+#25 11.30   Downloading sqlalchemy-2.1.10-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.7 MB)
+#25 12.33      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.7/4.7 MB 4.4 MB/s  0:00:01
+#25 12.64 Collecting pymysql>=1.1 (from -r requirements.txt (line 4))
+#25 12.96   Downloading pymysql-1.2.4-py3-none-any.whl (46 kB)
+#25 13.67 Collecting cryptography>=42.0 (from -r requirements.txt (line 5))
+#25 14.02   Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)
+#25 14.91      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 5.4 MB/s  0:00:00
+#25 15.58 Collecting alembic>=1.13 (from -r requirements.txt (line 6))
+#25 15.89   Downloading alembic-1.20.1-py3-none-any.whl (270 kB)
+#25 16.60 Collecting pydantic>=2.7 (from -r requirements.txt (line 7))
+#25 17.06   Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#25 17.49 Collecting pydantic-settings>=2.3 (from -r requirements.txt (line 8))
+#25 17.82   Downloading pydantic_settings-2.16.4-py3-none-any.whl (85 kB)
+#25 18.27 Collecting PyJWT>=2.8 (from -r requirements.txt (line 9))
+#25 18.60   Downloading pyjwt-2.15.1-py3-none-any.whl (33 kB)
+#25 19.04 Collecting bcrypt>=4.1 (from -r requirements.txt (line 10))
+#25 19.36   Downloading bcrypt-5.1.0-cp39-abi3-manylinux_2_34_x86_64.whl (265 kB)
+#25 19.69 Collecting httpx>=0.27 (from -r requirements.txt (line 11))
+#25 20.01   Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+#25 20.28 Collecting starlette>=1.6.0 (from fastapi>=0.115->-r requirements.txt (line 1))
+#25 20.45   Downloading starlette-1.11.2-py3-none-any.whl (81 kB)
+#25 20.69 Collecting anyio>=4.1.0 (from fastapi>=0.115->-r requirements.txt (line 1))
+#25 20.97   Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#25 21.31 Collecting typing-extensions>=4.13.0 (from fastapi>=0.115->-r requirements.txt (line 1))
+#25 21.82   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#25 22.17 Collecting typing-inspection>=0.4.2 (from fastapi>=0.115->-r requirements.txt (line 1))
+#25 22.53   Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#25 22.87 Collecting annotated-doc>=0.0.2 (from fastapi>=0.115->-r requirements.txt (line 1))
+#25 23.27   Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#25 23.66 Collecting opentelemetry-api>=1.44.0 (from fastapi>=0.115->-r requirements.txt (line 1))
+#25 24.02   Downloading opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+#25 24.49 Collecting click>=7.0 (from uvicorn>=0.30->uvicorn[standard]>=0.30->-r requirements.txt (line 2))
+#25 24.84   Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#25 25.21 Collecting h11>=0.8 (from uvicorn>=0.30->uvicorn[standard]>=0.30->-r requirements.txt (line 2))
+#25 25.61   Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#25 26.23 Collecting cffi>=2.0.0 (from cryptography>=42.0->-r requirements.txt (line 5))
+#25 26.66   Downloading cffi-2.1.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+#25 27.29 Collecting Mako (from alembic>=1.13->-r requirements.txt (line 6))
+#25 27.74   Downloading mako-1.4.3-py3-none-any.whl (80 kB)
+#25 28.25 Collecting annotated-types>=0.6.0 (from pydantic>=2.7->-r requirements.txt (line 7))
+#25 28.72   Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#25 30.80 Collecting pydantic-core==2.50.5 (from pydantic>=2.7->-r requirements.txt (line 7))
+#25 31.14   Downloading pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#25 31.46      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 6.7 MB/s  0:00:00
+#25 31.84 Collecting python-dotenv>=1.2.2 (from pydantic-settings>=2.3->-r requirements.txt (line 8))
+#25 32.43   Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#25 32.85 Collecting certifi (from httpx>=0.27->-r requirements.txt (line 11))
+#25 33.22   Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#25 33.70 Collecting httpcore==1.* (from httpx>=0.27->-r requirements.txt (line 11))
+#25 34.13   Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#25 34.66 Collecting idna (from httpx>=0.27->-r requirements.txt (line 11))
+#25 35.29   Downloading idna-3.22-py3-none-any.whl (70 kB)
+#25 35.68 Collecting pycparser (from cffi>=2.0.0->cryptography>=42.0->-r requirements.txt (line 5))
+#25 36.26   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#25 37.29 Collecting httptools>=0.8.0 (from uvicorn[standard]>=0.30->-r requirements.txt (line 2))
+#25 37.69   Downloading httptools-0.9.0-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (520 kB)
+#25 38.67 Collecting pyyaml>=5.1 (from uvicorn[standard]>=0.30->-r requirements.txt (line 2))
+#25 38.99   Downloading pyyaml-6.0.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (839 kB)
+#25 39.06      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 839.5/839.5 kB 13.4 MB/s  0:00:00
+#25 40.13 Collecting uvloop>=0.15.1 (from uvicorn[standard]>=0.30->-r requirements.txt (line 2))
+#25 40.45   Downloading uvloop-0.24.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.5 MB)
+#25 41.49      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 4.3 MB/s  0:00:01
+#25 41.80 Collecting watchfiles>=0.20 (from uvicorn[standard]>=0.30->-r requirements.txt (line 2))
+#25 42.05   Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
+#25 42.89 Collecting websockets>=13.0 (from uvicorn[standard]>=0.30->-r requirements.txt (line 2))
+#25 43.29   Downloading websockets-17.4-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (226 kB)
+#25 43.74 Collecting MarkupSafe>=2.0 (from Mako->alembic>=1.13->-r requirements.txt (line 6))
+#25 44.25   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+#25 44.40 Installing collected packages: websockets, uvloop, typing-extensions, pyyaml, python-dotenv, pymysql, PyJWT, pycparser, MarkupSafe, idna, httptools, h11, click, certifi, bcrypt, annotated-types, annotated-doc, uvicorn, typing-inspection, sqlalchemy, pydantic-core, opentelemetry-api, Mako, httpcore, cffi, anyio, watchfiles, starlette, pydantic, httpx, cryptography, alembic, pydantic-settings, fastapi
+#25 47.08 
+#25 47.08 Successfully installed Mako-1.4.3 MarkupSafe-3.0.4 PyJWT-2.15.1 alembic-1.20.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 bcrypt-5.1.0 certifi-2026.11.20 cffi-2.1.1 click-8.5.1 cryptography-51.0.1 fastapi-0.168.4 h11-0.16.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.29.0 idna-3.22 opentelemetry-api-1.46.2 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pydantic-settings-2.16.4 pymysql-1.2.4 python-dotenv-1.2.4 pyyaml-6.0.5 sqlalchemy-2.1.10 starlette-1.11.2 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.58.0 uvloop-0.24.0 watchfiles-1.3.0 websockets-17.4
+#25 47.09 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#25 47.09 
+#25 47.09 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+#25 47.09 [notice] To update, run: pip install --upgrade pip
+#25 DONE 47.3s
+
+#26 [backend 5/6] COPY app ./app
+#26 DONE 0.1s
+
+#27 [backend 6/6] RUN useradd --create-home --uid 1001 app && chown -R app:app /app
+#27 DONE 0.3s
+
+#28 [backend] exporting to image
+#28 exporting layers
+#28 exporting layers 2.7s done
+#28 exporting manifest sha256:d987436c520f2e0da74a8ceb3e65b9b8136fcb51c7fbf7693c140c8f1118debf 0.0s done
+#28 exporting config sha256:b35fcd8a2eadaa3a52534503a2645bd4c6a213f3fe81a4ac3172ac380cf62870 0.0s done
+#28 exporting attestation manifest sha256:6240aa91b96b2499d03de958b53e004edd4f8690a4c6e5375117992825458304 0.0s done
+#28 exporting manifest list sha256:934381e663814d2eda8cd5d7acb3c311ce0f868f76d19573427c30b7396db109 0.0s done
+#28 naming to docker.io/library/test-backend:latest done
+#28 unpacking to docker.io/library/test-backend:latest
+#28 unpacking to docker.io/library/test-backend:latest 0.6s done
+#28 DONE 3.4s
+
+#29 [backend] resolving provenance for metadata file
+#29 DONE 0.0s
+ Image test-backend Built 
+ Image test-frontend Built 
+ Network test_default Creating 
+ Network test_default Created 
+ Volume test_mysql_data Creating 
+ Volume test_mysql_data Created 
+ Container dsc-mysql Creating 
+ Container dsc-mysql Created 
+ Container dsc-backend Creating 
+ Container dsc-backend Created 
+ Container dsc-frontend Creating 
+ Container dsc-frontend Created 
+ Container dsc-mysql Starting 
+ Container dsc-mysql Started 
+ Container dsc-mysql Waiting 
+ Container dsc-mysql Healthy 
+ Container dsc-backend Starting 
+ Container dsc-backend Started 
+ Container dsc-backend Waiting 
+ Container dsc-backend Healthy 
+ Container dsc-frontend Starting 
+ Container dsc-frontend Started 
+up 退出码=0

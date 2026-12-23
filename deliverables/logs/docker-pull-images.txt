@@ -1,0 +1,23 @@
+===== 单独拉取四个基础镜像（2026-12-23 15:25:46）=====
+
+--- docker pull mysql:8.4 ---
+  本地已存在，无需拉取：ID=sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00 大小=231011062 创建=2026-11-23T23:44:26.422885712Z
+
+--- docker pull python:3.13-slim ---
+  本地已存在，无需拉取：ID=sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 大小=43074467 创建=2026-11-24T05:03:50.279777053Z
+
+--- docker pull node:24-alpine ---
+Error response from daemon: failed to resolve reference "docker.io/library/node:24-alpine": failed to do request: Head "https://registry-1.docker.io/v2/library/node/manifests/24-alpine": dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: connecting to registry-1.docker.io:443: dial tcp 31.13.94.23:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+  pull 退出码=0
+
+--- docker pull nginx:alpine ---
+Error response from daemon: failed to resolve reference "docker.io/library/nginx:alpine": failed to do request: Head "https://registry-1.docker.io/v2/library/nginx/manifests/alpine": dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: connecting to registry-1.docker.io:443: dial tcp 31.13.94.23:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+  pull 退出码=0
+
+===== 拉取后的本地镜像 =====
+REPOSITORY               TAG          SIZE
+fastapi-last-local-api   latest       400MB
+python                   3.13-slim    178MB
+mysql                    8.4          1.1GB
+mongo                    latest       1.54GB
+redis                    7.4-alpine   58.5MB
