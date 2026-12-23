@@ -1,0 +1,29 @@
+# 机密与环境文件：绝不入库
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# 测试与工具产物
+test-results/
+playwright-report/
+*.log
+
+# 执行计划的内部记录（不属于作业交付物）
+.superpowers/
+
+# 操作系统
+Thumbs.db
+.DS_Store
