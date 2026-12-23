@@ -1,0 +1,116 @@
+===== 最终 docker compose 尝试（2026-12-23 15:07:21）=====
+
+--- 引擎状态 ---
+ServerVersion=29.2.1 Containers=4 Images=5
+
+--- compose config 校验 ---
+name: test
+services:
+  backend:
+    build:
+      context: C:\Users\huang\Desktop\test\backend
+      dockerfile: Dockerfile
+    container_name: dsc-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+        required: true
+    environment:
+      DATABASE_URL: mysql+pymysql://deepseek:cidBua49jPI7WIg7Sgsrng@mysql:3306/deepseek_chat?charset=utf8mb4
+      DEEPSEEK_API_KEY: <已隐藏>
+      DEEPSEEK_BASE_URL: ""
+      JWT_EXPIRE_MINUTES: "720"
+      JWT_SECRET: <已隐藏>
+      MOCK_DELAY_MS: "12"
+      PORT: "8000"
+    healthcheck:
+config 退出码=0
+
+--- docker compose up -d --build（完整输出）---
+ Image test-backend Building 
+ Image test-frontend Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 981B 0.0s done
+#1 DONE 0.0s
+
+#2 [backend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 737B 0.0s done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 623B 0.0s done
+#3 DONE 0.0s
+
+#4 [backend internal] load metadata for docker.io/library/python:3.13-slim
+#4 DONE 0.1s
+
+#5 [frontend internal] load metadata for docker.io/library/nginx:alpine
+#5 ...
+
+#6 [backend internal] load .dockerignore
+#6 transferring context: 136B done
+#6 DONE 0.0s
+
+#7 [backend 1/6] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#7 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
+#7 DONE 0.0s
+
+#8 [backend internal] load build context
+#8 transferring context: 54.93kB 0.0s done
+#8 DONE 0.0s
+
+#9 [backend 2/6] WORKDIR /app
+#9 CACHED
+
+#10 [backend 3/6] COPY requirements.txt ./
+#10 CACHED
+
+#11 [backend 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#11 ...
+
+#12 [frontend internal] load metadata for docker.io/library/node:24-alpine
+#12 ERROR: failed to do request: Head "https://registry-1.docker.io/v2/library/node/manifests/24-alpine": dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: connecting to registry-1.docker.io:443: dial tcp 31.13.87.33:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+
+#5 [frontend internal] load metadata for docker.io/library/nginx:alpine
+#5 ERROR: failed to do request: Head "https://registry-1.docker.io/v2/library/nginx/manifests/alpine": dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: connecting to registry-1.docker.io:443: dial tcp 31.13.87.33:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+
+#11 [backend 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#11 CANCELED
+------
+ > [frontend internal] load metadata for docker.io/library/node:24-alpine:
+------
+------
+ > [frontend internal] load metadata for docker.io/library/nginx:alpine:
+------
+Dockerfile:3
+
+--------------------
+
+   1 |     # 前端镜像：先在 Node 镜像中构建静态资源，再用 nginx 提供并反代 /api
+
+   2 |     
+
+   3 | >>> FROM node:24-alpine AS build
+
+   4 |     WORKDIR /web
+
+   5 |     
+
+--------------------
+
+target frontend: failed to solve: node:24-alpine: failed to resolve source metadata for docker.io/library/node:24-alpine: failed to do request: Head "https://registry-1.docker.io/v2/library/node/manifests/24-alpine": dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: connecting to registry-1.docker.io:443: dial tcp 31.13.87.33:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+
+up 退出码=1
+
+--- docker compose ps（仅本项目容器）---
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+
+--- 本项目容器名过滤（区分无关容器）---
+NAMES     STATUS    PORTS
+
+--- 全部容器（含无关容器，用于区分）---
+NAMES                        IMAGE                    STATUS
+fastapi-last-local-api-1     fastapi-last-local-api   Exited (0) 2 weeks ago
+fastapi-last-local-redis-1   redis:7.4-alpine         Exited (0) 2 weeks ago
+fastapi-last-local-mysql-1   mysql:8.4                Exited (137) 2 weeks ago
+fastapi-local-redis          redis:7.4-alpine         Exited (0) 2 weeks ago

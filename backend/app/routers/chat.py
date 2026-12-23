@@ -4,7 +4,7 @@ from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
@@ -20,7 +20,7 @@ from ..deepseek.events import (
     ToolEvent,
 )
 from ..deps import get_current_user
-from ..models import Conversation, Message, User
+from ..models import DEFAULT_CONVERSATION_TITLE, Conversation, Message, User
 from ..schemas import ChatIn
 from ..sse import sse_event
 from .models import DEFAULT_MODELS
@@ -89,11 +89,26 @@ async def chat(
     history = _history_for_upstream(conversation, db)
     is_first_message = not history
 
+    # 同一轮的两条消息可能落在同一秒，因此给会话内每条消息一个递增序号，
+    # 历史查询按 (created_at, seq, id) 排序时才能保证用户消息始终在助手回复之前。
+    max_seq = db.scalar(
+        select(func.max(Message.seq)).where(Message.conversation_id == conversation.id)
+    )
+    next_seq = (max_seq or 0) + 1
+
     user_message = Message(
-        conversation_id=conversation.id, role="user", content=payload.content, model=payload.model
+        conversation_id=conversation.id,
+        role="user",
+        content=payload.content,
+        model=payload.model,
+        seq=next_seq,
     )
     assistant_message = Message(
-        conversation_id=conversation.id, role="assistant", content="", model=payload.model
+        conversation_id=conversation.id,
+        role="assistant",
+        content="",
+        model=payload.model,
+        seq=next_seq + 1,
     )
     db.add(user_message)
     db.add(assistant_message)
@@ -143,7 +158,7 @@ async def chat(
                 message.model = payload.model
             if conv is not None:
                 conv.model = payload.model
-                if conv.title == "新对话" and is_first_message:
+                if conv.title == DEFAULT_CONVERSATION_TITLE and is_first_message:
                     new_title = _derive_title(state["title"], payload.content)
                     if new_title:
                         conv.title = new_title
@@ -203,9 +218,16 @@ async def chat(
         )
         try:
             if first_event is not None:
+                if isinstance(first_event, Done):
+                    # 必须在把 done 发给前端之前完成落库，
+                    # 否则前端收到 done 后立刻刷新会话列表，可能读到还没提交的标题，
+                    # 把刚自动生成的标题覆盖回「新对话」
+                    persist()
                 for chunk in translate(first_event):
                     yield chunk
             async for event in upstream:
+                if isinstance(event, Done):
+                    persist()
                 for chunk in translate(event):
                     yield chunk
         except UpstreamError:

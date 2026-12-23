@@ -27,3 +27,7 @@ playwright-report/
 # 操作系统
 Thumbs.db
 .DS_Store
+
+# 开发期 SQLite 数据库，不入库
+*.db
+*.sqlite3

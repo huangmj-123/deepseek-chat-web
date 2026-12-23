@@ -1,0 +1,56 @@
+# 前端 + 后端 + MySQL 三个容器的编排
+# 用法：cp .env.example .env 并填写口令，然后 docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: dsc-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-deepseek_chat}
+      MYSQL_USER: ${MYSQL_USER:-deepseek}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    container_name: dsc-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-deepseek}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-deepseek_chat}?charset=utf8mb4
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-720}
+      # 留空时后端自动启用内置的模拟 DeepSeek 服务
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-}
+      MOCK_DELAY_MS: ${MOCK_DELAY_MS:-12}
+      PORT: "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2).status==200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 12
+
+  frontend:
+    build: ./frontend
+    container_name: dsc-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+
+volumes:
+  mysql_data:

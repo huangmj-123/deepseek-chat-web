@@ -2,7 +2,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, Enum, ForeignKey, String, Text, func
+from sqlalchemy import JSON, DateTime, Enum, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -10,6 +10,11 @@ from .db import Base
 
 def new_uuid() -> str:
     return str(uuid.uuid4())
+
+
+# 会话的默认标题。后端与前端都用这个值判断“标题尚未生成”，
+# 集中定义，避免各处硬编码导致判断失效
+DEFAULT_CONVERSATION_TITLE = "新对话"
 
 
 class User(Base):
@@ -34,7 +39,7 @@ class Conversation(Base):
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    title: Mapped[str] = mapped_column(String(200), nullable=False, default="新对话")
+    title: Mapped[str] = mapped_column(String(200), nullable=False, default=DEFAULT_CONVERSATION_TITLE)
     model: Mapped[str] = mapped_column(String(64), nullable=False, default="deepseek-flash")
     created_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now(), nullable=False
@@ -64,6 +69,9 @@ class Message(Base):
     citations: Mapped[list | None] = mapped_column(JSON, nullable=True)
     tool_calls: Mapped[list | None] = mapped_column(JSON, nullable=True)
     model: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # 同一轮提问的用户消息与助手消息可能落在同一秒，只按 created_at 排序会顺序错乱，
+    # 因此用会话内递增的 seq 作为稳定的第二排序键
+    seq: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now(), nullable=False
     )

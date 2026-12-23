@@ -53,6 +53,23 @@ def create_app() -> FastAPI:
         logger.exception("未处理的异常：%s", exc)
         return JSONResponse(status_code=500, content={"detail": "服务器内部错误"})
 
+    # 开发期前端跑在 Vite（5173）并直接调用 8000 端口，属于跨源请求；
+    # 容器化之后前端经 nginx 反代 /api，届时同源，不受影响。
+    from fastapi.middleware.cors import CORSMiddleware
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://127.0.0.1:5173",
+            "http://localhost:5173",
+            "http://127.0.0.1:8080",
+            "http://localhost:8080",
+        ],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")
     app.include_router(models.router, prefix="/api")

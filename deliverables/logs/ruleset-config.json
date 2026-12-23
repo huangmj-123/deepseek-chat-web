@@ -1,0 +1,2 @@
+{"bypass_actors":[],"conditions":["~DEFAULT_BRANCH"],"enforcement":"active","id":30284910,"name":"main 保护：禁止删除与强推，必须通过 PR 合并","rules":["deletion","non_fast_forward","pull_request"],"target":"branch"}
+["deletion","non_fast_forward","pull_request"]
