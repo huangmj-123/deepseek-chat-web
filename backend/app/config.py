@@ -25,7 +25,9 @@ class Settings(BaseSettings):
         base = (self.deepseek_base_url or "").strip().rstrip("/")
         if base:
             return base
-        return f"http://127.0.0.1:{self.port}/mock-deepseek/v1"
+        # DeepSeek 官方的 base_url 不带 /v1（https://api.deepseek.com + /chat/completions），
+        # 内置模拟服务与官方保持同样的路径形式
+        return f"http://127.0.0.1:{self.port}/mock-deepseek"
 
     @property
     def deepseek_mode(self) -> str:
