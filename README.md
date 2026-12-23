@@ -18,7 +18,7 @@
 | 会话管理：列表、新建、切换、重命名、删除，标题自动生成 | ✅ 已实现并实测 |
 | 模型切换：DeepSeek-V4.1-Flash 与 DeepSeek-V4-Pro | ✅ 已实现并实测 |
 | GitFlow 分支模型与 main 分支保护 | ✅ 已配置并实测 |
-| Docker 容器化（Dockerfile、Compose 三个容器） | ⚠️ 文件已生成且 `docker compose config` 校验通过，但 `docker compose up -d --build` 因镜像拉取受网络代理阻塞而失败，**三容器未启动** |
+| Docker 容器化（Dockerfile、Compose 三个容器） | ✅ **已构建并启动，三个容器全部 healthy**，`http://localhost:8080` 冒烟测试 9 项全部通过 |
 
 ## 立即体验（本机开发，不需要 Docker）
 
@@ -54,7 +54,13 @@ docker compose ps         # 应看到 mysql、backend、frontend 三个服务
 
 然后打开 <http://127.0.0.1:8080>。
 
-**注意（如实说明）**：本项目的容器化文件已生成，`docker compose config` 校验通过（退出码 0，三个服务、依赖关系、8080→80 端口映射与 `mysql_data` 卷均正确），但 `docker compose up -d --build` 实际执行了三次均失败，`node:24-alpine` 与 `nginx:alpine` 无法从 Docker Hub 拉取（`registry-1.docker.io:443` 连接超时，且 Docker 引擎跑在 WSL 虚拟机内读不到宿主机的系统代理）。**三容器未实际启动，容器化部署未经验证。** 完整报错见 `deliverables/logs/docker-build-errors.txt` 与 `deliverables/logs/docker-up-final.txt`。开发期数据库用的是 SQLite。
+**已实际验证的结果（2026-12-23）**：
+
+- `docker compose config` 校验通过（退出码 0）
+- 三个容器全部构建并启动成功，均 `(healthy)`、重启次数 0：`dsc-mysql`（mysql:8.4，3306/tcp）、`dsc-backend`（8000/tcp）、`dsc-frontend`（0.0.0.0:8080->80/tcp）
+- `http://localhost:8080` 冒烟测试 `node tools/smoke-docker.mjs` **9 项全部通过**：页面打开、容器内注册登录、经 nginx 反代访问 `/api/health`（`database: up`、`mode: mock`）、流式 Markdown 渲染、深度思考与联网搜索与模型切换、刷新后历史仍持久化到 MySQL 容器、控制台无报错、无 4xx/5xx 请求
+
+构建过程中做过两处适配：给 Docker Desktop 配置了可用的镜像加速器 `https://docker.m.daocloud.io`（原配置中的 `docker.mirrors.ustc.edu.cn` 域名已失效）；在 `backend/Dockerfile` 中为 pip 指定清华 PyPI 镜像源并加重试（容器内直连 pypi.org 会出现 SSL 握手超时，导致 sqlalchemy 报 `Could not find a version`）。历次失败报错保留在 `deliverables/logs/docker-build-errors.txt` 与 `deliverables/logs/docker-up-final.txt`。
 
 ## 切换到真实 DeepSeek API
 
@@ -81,7 +87,7 @@ DEEPSEEK_BASE_URL=https://api.deepseek.com
 
 1. **真实 DeepSeek API 未联调**：没有 API key，功能全部用内置的模拟 DeepSeek 服务验证。它按官方接口格式返回流式内容、思考过程、搜索步骤与来源，界面与交互真实可用，但内容不是真实模型生成，也不访问真实互联网。切换只需在 `.env` 填入 `DEEPSEEK_API_KEY` 并把 `DEEPSEEK_BASE_URL` 设为 `https://api.deepseek.com`，代码无需改动。
 2. **联网搜索为模拟数据**：搜索步骤与来源由模拟服务生成，来源链接指向 example.com / example.org 示例网址，不是真实互联网搜索结果。
-3. **Docker 三容器未启动**：Dockerfile、nginx.conf、compose.yaml、.env.example 均已生成，`docker compose config` 校验通过，但 `docker compose up -d --build` 三次均因镜像拉取受网络代理阻塞而失败，前端、后端、MySQL 三个容器未实际启动，容器化部署未经验证。这是网络与代理环境问题，不是 Dockerfile 或业务代码问题。开发期数据库用的是 SQLite。
+3. **容器化部署已验证，但容器内仍是模拟模型服务**：`docker compose up -d --build` 成功，三容器全部 healthy，`http://localhost:8080` 冒烟测试 9 项通过；但容器内 `/api/health` 返回 `mode: mock`，即深度思考与联网搜索仍由内置模拟 DeepSeek 服务按官方格式生成，不是真实模型与真实互联网。
 4. **未做完整自动化测试与界面美化**：未编写单元测试套件与全量 E2E 回归，功能正确性以对运行中的服务逐项实测为准；界面为原生 CSS 的简洁实现。
 
 ## 目录结构
