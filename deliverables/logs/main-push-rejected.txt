@@ -1,0 +1,10 @@
+$ git push origin HEAD:main
+remote: error: GH013: Repository rule violations found for refs/heads/main.        
+remote: Review all repository rules at https://github.com/huangmj-123/deepseek-chat-web/rules?ref=refs%2Fheads%2Fmain        
+remote: 
+remote: - Changes must be made through a pull request.        
+remote: 
+To https://github.com/huangmj-123/deepseek-chat-web.git
+ ! [remote rejected] HEAD -> main (push declined due to repository rule violations)
+error: failed to push some refs to 'https://github.com/huangmj-123/deepseek-chat-web.git'
+exit code: 1
