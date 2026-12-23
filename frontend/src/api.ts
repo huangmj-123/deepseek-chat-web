@@ -188,9 +188,12 @@ export async function streamChat(
       case "citations":
         handlers.onCitations?.((data.items as unknown[]) ?? []);
         break;
-      case "title":
-        handlers.onTitle?.(String(data.title ?? ""));
+      case "title": {
+        // 只有非空标题才回调，避免空字符串覆盖掉原有的默认标题（DEFAULT_CONVERSATION_TITLE）
+        const title = String(data.title ?? "").trim();
+        if (title) handlers.onTitle?.(title);
         break;
+      }
       case "done":
         handlers.onDone?.(data);
         break;

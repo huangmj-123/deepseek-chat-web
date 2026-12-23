@@ -1,3 +1,7 @@
+// 会话的默认标题。与后端 backend/app/models.py 中的 DEFAULT_CONVERSATION_TITLE
+// 必须保持一致，前后端都用它判断“标题尚未生成”。
+export const DEFAULT_CONVERSATION_TITLE = "新对话";
+
 export type Model = { id: string; name: string };
 
 export type User = { id: number; username: string };
