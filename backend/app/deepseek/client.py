@@ -19,7 +19,28 @@ MAX_CONTEXT_MESSAGES = 20
 
 
 class UpstreamError(Exception):
-    """上游模型服务不可用或返回了无法解析的内容。"""
+    """上游模型服务不可用或返回了无法解析的内容。
+
+    异常消息优先取上游返回的 error.message，让使用者能看到真实原因
+    （例如官方 API 的“deepseek-v4-pro 不支持联网搜索，请改用 deepseek-flash”），
+    而不是一句没有信息量的“模型服务暂时不可用”。
+    """
+
+
+def extract_error_message(status_code: int, body: bytes) -> str:
+    """从上游错误响应体中提取可读的 error.message，取不到时退回状态码描述。"""
+    import json
+
+    try:
+        data = json.loads(body.decode("utf-8", errors="replace"))
+    except (ValueError, AttributeError):
+        return f"模型服务返回 {status_code}"
+    error = data.get("error")
+    if isinstance(error, dict):
+        message = error.get("message")
+        if isinstance(message, str) and message.strip():
+            return message.strip()
+    return f"模型服务返回 {status_code}"
 
 
 class DeepSeekClient:
@@ -40,7 +61,7 @@ class DeepSeekClient:
         except httpx.HTTPError as exc:
             raise UpstreamError(f"无法连接模型服务：{exc}") from exc
         if response.status_code >= 400:
-            raise UpstreamError(f"模型服务返回 {response.status_code}")
+            raise UpstreamError(extract_error_message(response.status_code, response.content))
         try:
             payload = response.json()
             items = payload.get("data", [])
@@ -97,8 +118,8 @@ class DeepSeekClient:
                     json=payload,
                 ) as response:
                     if response.status_code >= 400:
-                        await response.aread()
-                        raise UpstreamError(f"模型服务返回 {response.status_code}")
+                        body = await response.aread()
+                        raise UpstreamError(extract_error_message(response.status_code, body))
                     async for event in self._parse_stream(response):
                         yield event
         except UpstreamError:
