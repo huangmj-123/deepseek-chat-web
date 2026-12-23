@@ -13,12 +13,12 @@
 |---|---|
 | 注册、登录、退出，未登录不能访问聊天接口 | ✅ 已实现并实测 |
 | SSE 流式输出与 Markdown 渲染（标题、列表、表格、代码块高亮） | ✅ 已实现并实测 |
-| 深度思考：可开关，流式展示思考过程，可折叠 | ✅ 已实现并实测（模拟数据） |
-| 联网搜索：可开关，展示搜索步骤与来源列表 | ✅ 已实现并实测（模拟数据） |
+| 深度思考：可开关，流式展示思考过程，可折叠 | ✅ 已实现并实测（**真实 DeepSeek API**） |
+| 联网搜索：可开关，展示搜索步骤与来源列表 | ✅ 已实现并实测（**真实 DeepSeek API**，28 个搜索结果、7 条真实来源） |
 | 会话管理：列表、新建、切换、重命名、删除，标题自动生成 | ✅ 已实现并实测 |
-| 模型切换：DeepSeek-V4.1-Flash 与 DeepSeek-V4-Pro | ✅ 已实现并实测 |
+| 模型切换：DeepSeek-V4.1-Flash 与 DeepSeek-V4-Pro | ✅ 已实现并实测（真实 API 下两个模型均能回复） |
 | GitFlow 分支模型与 main 分支保护 | ✅ 已配置并实测 |
-| Docker 容器化（Dockerfile、Compose 三个容器） | ✅ **已构建并启动，三个容器全部 healthy**，`http://localhost:8080` 冒烟测试 9 项全部通过 |
+| Docker 容器化（Dockerfile、Compose 三个容器） | ✅ 已构建并启动，三个容器全部 healthy，`http://localhost:8080` 冒烟测试 9 项通过；已切换**真实 DeepSeek API**（`mode: deepseek`） |
 
 ## 立即体验（本机开发，不需要 Docker）
 
@@ -83,11 +83,21 @@ DEEPSEEK_BASE_URL=https://api.deepseek.com
 
 后端接口另用 curl 逐项实测：注册 201、重名 409、错误密码 401、越权与非法 id 均 404、删除 204、空标题 422、非法模型 422、上游故障 502；SSE 事件序列为 `meta → delta → title → done`；同一秒创建的消息顺序正确，三轮共 6 条严格交替、`seq` 递增不颠倒。
 
+## 真实 DeepSeek API 验证结果（2026-12-23）
+
+已填入真实 API key 并切换 `DEEPSEEK_BASE_URL=https://api.deepseek.com`，容器内 `/api/health` 返回 `mode: deepseek`。逐项实测：
+
+- **真实流式输出**：22 个 delta 块，`usage` 含 `prompt_tokens_details`、`reasoning_tokens`、`safety_tokens`、`prompt_cache_hit_tokens` 等真实 API 专有字段
+- **真实深度思考**：`reasoning_content` 返回真实思考内容（flash 与 v4-pro 均有）
+- **真实联网搜索**：`deepseek_web_search` 两步完成，`kind=deep_search`、`status=completed`，第一步 28 个搜索结果，`annotations` 返回 7 条真实来源，含 `https://api-docs.deepseek.com/zh-cn/api/list-models/`、`https://www.ifanr.com/1701279` 等真实外部网址
+- **真实自动标题**：返回 `DeepSeek API支持模型`
+- **两个模型均能真实回复**：deepseek-flash 与 deepseek-v4-pro 均返回 HTTP 200 与真实内容
+
 ## 已知限制
 
-1. **真实 DeepSeek API 未联调**：没有 API key，功能全部用内置的模拟 DeepSeek 服务验证。它按官方接口格式返回流式内容、思考过程、搜索步骤与来源，界面与交互真实可用，但内容不是真实模型生成，也不访问真实互联网。切换只需在 `.env` 填入 `DEEPSEEK_API_KEY` 并把 `DEEPSEEK_BASE_URL` 设为 `https://api.deepseek.com`，代码无需改动。
-2. **联网搜索为模拟数据**：搜索步骤与来源由模拟服务生成，来源链接指向 example.com / example.org 示例网址，不是真实互联网搜索结果。
-3. **容器化部署已验证，但容器内仍是模拟模型服务**：`docker compose up -d --build` 成功，三容器全部 healthy，`http://localhost:8080` 冒烟测试 9 项通过；但容器内 `/api/health` 返回 `mode: mock`，即深度思考与联网搜索仍由内置模拟 DeepSeek 服务按官方格式生成，不是真实模型与真实互联网。
+1. **官方 API 限制：`deepseek-v4-pro` 不支持联网搜索与自动标题**。调用时官方返回 HTTP 400：`The server-side tool calls (deepseek_web_search, deepseek_read_url) and the title generation feature are unavailable for model deepseek-v4-pro. Please use deepseek-flash instead.` 即模型切换本身正常（v4-pro 能真实回复与深度思考），但「v4-pro + 联网搜索」「v4-pro + 自动标题」组合不可用，官方要求改用 deepseek-flash。本项目代码未做规避，遇到该组合时后端返回 502 并给出可读提示。
+2. **模拟服务仍保留为默认后备**：`.env` 中 `DEEPSEEK_BASE_URL` 留空时，后端自动启用内置模拟 DeepSeek 服务（按官方格式返回，内容非真实生成）。当前已配置为真实 API。
+3. **容器化部署已验证**：`docker compose up -d --build` 成功，三容器全部 healthy，`http://localhost:8080` 冒烟测试 9 项通过，并已切换真实 DeepSeek API。
 4. **未做完整自动化测试与界面美化**：未编写单元测试套件与全量 E2E 回归，功能正确性以对运行中的服务逐项实测为准；界面为原生 CSS 的简洁实现。
 
 ## 目录结构

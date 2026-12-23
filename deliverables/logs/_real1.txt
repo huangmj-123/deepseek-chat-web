@@ -1,0 +1,75 @@
+event: meta
+data: {"conversation_id": "83dcf626-4baa-428c-b1c8-5a8e037f4335", "user_message_id": "ea07aff3-c31f-4b06-9bdc-8cb669888e3c", "assistant_message_id": "dfdd5cae-dd7e-467f-b155-78218ecd13e7", "model": "deepseek-flash"}
+
+event: delta
+data: {"content": "我是"}
+
+event: delta
+data: {"content": "Deep"}
+
+event: delta
+data: {"content": "Se"}
+
+event: delta
+data: {"content": "ek"}
+
+event: delta
+data: {"content": "，"}
+
+event: delta
+data: {"content": "由"}
+
+event: delta
+data: {"content": "深度"}
+
+event: delta
+data: {"content": "求"}
+
+event: delta
+data: {"content": "索"}
+
+event: delta
+data: {"content": "公司"}
+
+event: delta
+data: {"content": "创造的"}
+
+event: delta
+data: {"content": "AI"}
+
+event: delta
+data: {"content": "助手"}
+
+event: delta
+data: {"content": "，"}
+
+event: delta
+data: {"content": "随时"}
+
+event: delta
+data: {"content": "为你"}
+
+event: delta
+data: {"content": "提供"}
+
+event: delta
+data: {"content": "帮助"}
+
+event: delta
+data: {"content": "和"}
+
+event: delta
+data: {"content": "解答"}
+
+event: delta
+data: {"content": "问题"}
+
+event: delta
+data: {"content": "。"}
+
+event: title
+data: {"title": "DeepSeek自我介绍"}
+
+event: done
+data: {"finish_reason": "stop", "usage": {"prompt_tokens": 9, "completion_tokens": 22, "total_tokens": 31, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 0, "safety_tokens": 0}, "prompt_cache_hit_tokens": 0, "prompt_cache_miss_tokens": 9}, "model": "deepseek-flash"}
+
