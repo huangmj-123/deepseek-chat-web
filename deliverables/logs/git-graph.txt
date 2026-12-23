@@ -1,20 +1,27 @@
-* 481858b (HEAD -> feature/t06-closeout-record, origin/dev, dev) build(deploy): 添加 Docker 容器化文件并补全交付文档
-*   83c5e2e merge: feature/t04-frontend-skeleton 合并到 dev
+*   87f6901 (HEAD -> main, origin/main, origin/HEAD) Merge pull request #2 from huangmj-123/dev
 |\  
-| * 53c2efa (origin/feature/t04-frontend-skeleton, feature/t04-frontend-skeleton) fix(backend): 修正模拟 DeepSeek 地址并支持跨源调用
-|/  
-| *   490a77c (origin/main, origin/HEAD, main) Merge pull request #1 from huangmj-123/dev
+| * 19ed8d3 (origin/dev, dev) docs: 同步最终状态并归档容器启动尝试结果
+| *   a764894 merge: feature/t07-chat-fixes 合并到 dev
 | |\  
+| | * 961a041 (origin/feature/t07-chat-fixes, feature/t07-chat-fixes) fix(chat): 修复历史消息顺序错乱与会话标题被覆盖
 | |/  
-|/|   
-* |   183addc merge: feature/t03-backend-skeleton 合并到 dev
-|\ \  
-| * | 6482b7a (origin/feature/t03-backend-skeleton, feature/t03-backend-skeleton) feat(backend): 实现 FastAPI 后端骨架与全部业务接口
-|/ /  
-* |   a2ec715 merge: feature/t02-gitflow-github 合并到 dev
-|\ \  
+| *   fff4ba4 merge: feature/t06-closeout-record 合并到 dev
+| |\  
+| | * 3b4b186 (origin/feature/t06-closeout-record, feature/t06-closeout-record) docs: 补充开发过程记录并归档有效截图与证据
 | |/  
-|/|   
+| * 481858b build(deploy): 添加 Docker 容器化文件并补全交付文档
+| *   83c5e2e merge: feature/t04-frontend-skeleton 合并到 dev
+| |\  
+| | * 53c2efa (origin/feature/t04-frontend-skeleton, feature/t04-frontend-skeleton) fix(backend): 修正模拟 DeepSeek 地址并支持跨源调用
+| |/  
+* | 490a77c Merge pull request #1 from huangmj-123/dev
+|\| 
+| *   183addc merge: feature/t03-backend-skeleton 合并到 dev
+| |\  
+| | * 6482b7a (origin/feature/t03-backend-skeleton, feature/t03-backend-skeleton) feat(backend): 实现 FastAPI 后端骨架与全部业务接口
+| |/  
+| * a2ec715 merge: feature/t02-gitflow-github 合并到 dev
+|/| 
 | * 312f8d6 (origin/feature/t02-gitflow-github, feature/t02-gitflow-github) docs(gitflow): 记录 GitFlow 分支模型与 main 分支保护配置
 |/  
 * bb7abe1 chore: 初始化仓库与项目文档
