@@ -8,6 +8,7 @@ import {
   streamChat,
 } from "./api";
 import type { Conversation, Message, Model, ToolStep, User } from "./types";
+import { DEFAULT_CONVERSATION_TITLE } from "./types";
 import { Markdown } from "./components/Markdown";
 
 export function App(): React.JSX.Element {
@@ -147,7 +148,22 @@ function ChatView({
 
   const loadConversations = useCallback(async () => {
     try {
-      setConversations(await api.conversations.list());
+      const list = await api.conversations.list();
+      // 后端列表可能因事务可见性短暂返回旧的「新对话」，
+      // 此时若本地已拿到自动生成的标题，保留本地标题，避免被覆盖
+      setConversations((prev) =>
+        list.map((item) => {
+          const local = prev.find((p) => p.id === item.id);
+          if (
+            local &&
+            local.title !== DEFAULT_CONVERSATION_TITLE &&
+            item.title === DEFAULT_CONVERSATION_TITLE
+          ) {
+            return { ...item, title: local.title };
+          }
+          return item;
+        }),
+      );
     } catch (err) {
       setNotice(err instanceof ApiError ? err.message : "加载会话列表失败");
     }
@@ -290,6 +306,14 @@ function ChatView({
               ...message,
               citations: items as Message["citations"],
             })),
+          // 后端会在首条消息后返回自动生成的会话标题，收到后立刻更新侧栏；
+          // 空标题不覆盖原有的默认标题
+          onTitle: (title) => {
+            if (!title || !title.trim()) return;
+            setConversations((prev) =>
+              prev.map((item) => (item.id === conversationId ? { ...item, title } : item)),
+            );
+          },
           onDone: () => patchLastAssistant((message) => ({ ...message, streaming: false })),
           onError: (message) =>
             patchLastAssistant((prev) => ({ ...prev, streaming: false, error: message })),

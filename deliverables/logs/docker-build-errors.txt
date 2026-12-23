@@ -1,0 +1,39 @@
+Docker 容器化尝试的完整报错记录（2026-12-23）
+
+[1] docker compose config 首次校验（已修复）
+validating C:\Users\huang\Desktop\test\compose.yaml: services.backend.healthcheck additional properties 'start-period' not allowed
+修复：start-period -> start_period
+
+[1b] 修复后 docker compose config 校验
+退出码 0；三个服务 mysql / backend / frontend 齐全；
+依赖 backend -> mysql(service_healthy)、frontend -> backend(service_healthy)；
+frontend 端口映射 published 8080 -> target 80；卷 mysql_data 已声明。
+
+[2] docker compose up -d --build 第一次（原始配置）
+failed to resolve source metadata for docker.io/library/node:24-alpine:
+Head "https://docker.mirrors.ustc.edu.cn/v2/library/node/manifests/24-alpine?ns=docker.io":
+dialing docker.mirrors.ustc.edu.cn:443 container via direct connection because Docker Desktop has no HTTPS proxy:
+connecting to docker.mirrors.ustc.edu.cn:443: dial tcp: lookup docker.mirrors.ustc.edu.cn: no such host
+同时 nginx:alpine 同样失败；backend 的 pip install 阶段被 CANCELED。
+
+[3] docker compose up -d --build 第二次（移除失效加速器、设 ProxyHTTPMode=system 并重启引擎后）
+failed to resolve source metadata for docker.io/library/nginx:alpine:
+Head "https://registry-1.docker.io/v2/library/nginx/manifests/alpine":
+dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy:
+connecting to registry-1.docker.io:443: dial tcp 202.160.128.205:443: connectex:
+A connection attempt failed because the connected party did not properly respond after a period of time
+
+[4] 诊断事实
+- nslookup docker.mirrors.ustc.edu.cn -> Non-existent domain（镜像加速器域名已失效）
+- curl https://registry-1.docker.io/v2/ 直连 -> HTTP=000（超时）
+- curl 经本机系统代理 -> HTTP=401（可达，401 为 registry 要求认证的正常响应）
+- Windows 系统代理 ProxyEnable = 0（未启用），ProxyServer = 127.0.0.1:7897 且端口可连接
+- docker info: HTTP Proxy / HTTPS Proxy = http.docker.internal:3128, No Proxy = hubproxy.docker.internal
+- 第一次构建时 python:3.13-slim 拉取成功，失败集中在 node:24-alpine 与 nginx:alpine
+- 结论：网络与代理环境问题，非 Dockerfile 或业务代码问题；三容器未启动
+
+[5] 为尝试修复而改动的 Docker Desktop 配置（均已备份，可还原）
+- ~/.docker/daemon.json：移除 registry-mirrors（原为 docker.mirrors.ustc.edu.cn 与 hub-mirror.c.163.com）
+  备份：~/.docker/daemon.json.bak-course
+- ~/AppData/Roaming/Docker/settings-store.json：ProxyHTTPMode 设为 system
+  备份：~/AppData/Roaming/Docker/settings-store.json.bak-course

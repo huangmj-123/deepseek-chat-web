@@ -83,6 +83,7 @@ class MessageOut(BaseModel):
     citations: list | None = None
     tool_calls: list | None = None
     model: str | None = None
+    seq: int = 0
     created_at: datetime
 
 

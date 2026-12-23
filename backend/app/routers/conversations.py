@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import get_current_user
-from ..models import Conversation, Message, User
+from ..models import DEFAULT_CONVERSATION_TITLE, Conversation, Message, User
 from ..schemas import (
     ConversationCreate,
     ConversationOut,
@@ -56,7 +56,9 @@ def create_conversation(
     db: Session = Depends(get_db),
 ) -> Conversation:
     model = payload.model or DEFAULT_MODELS[0]["id"]
-    conversation = Conversation(user_id=current_user.id, title="新对话", model=model)
+    conversation = Conversation(
+        user_id=current_user.id, title=DEFAULT_CONVERSATION_TITLE, model=model
+    )
     db.add(conversation)
     db.commit()
     db.refresh(conversation)
@@ -96,9 +98,12 @@ def list_messages(
     db: Session = Depends(get_db),
 ) -> list[Message]:
     conversation = _owned_conversation(db, current_user, conversation_id)
+    # 排序键依次为：创建时间、会话内序号、消息 id。
+    # 只按 created_at 排序时，同一秒创建的用户消息与助手消息顺序不确定，
+    # 会导致打开历史会话时助手回复显示在提问之前，故引入 seq 保证稳定顺序。
     statement = (
         select(Message)
         .where(Message.conversation_id == conversation.id)
-        .order_by(Message.created_at.asc(), Message.id.asc())
+        .order_by(Message.created_at.asc(), Message.seq.asc(), Message.id.asc())
     )
     return list(db.scalars(statement))
