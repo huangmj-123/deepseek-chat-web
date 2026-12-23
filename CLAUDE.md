@@ -25,7 +25,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 验收纪律
 
 - 任何“完成”的结论都要有实际运行过的命令输出作为证据，不得凭代码看起来正确下结论。
-- 深度思考与联网搜索在开发期用模拟 DeepSeek 服务验证，交付物中必须如实标注「真实 API 待验证」。
+- 深度思考与联网搜索已用真实 DeepSeek API 验证通过（2026-12-23）。`.env` 中 `DEEPSEEK_BASE_URL` 留空时后端会退回内置模拟服务，此时交付物必须如实标注为模拟数据。
 
 ## 来自 `AI开发标准流程.md` 的约定
 

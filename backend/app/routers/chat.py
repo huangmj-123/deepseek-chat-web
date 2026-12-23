@@ -230,8 +230,9 @@ async def chat(
                     persist()
                 for chunk in translate(event):
                     yield chunk
-        except UpstreamError:
-            yield sse_event("error", {"message": "模型服务中断，请稍后重试"})
+        except UpstreamError as exc:
+            detail = str(exc).strip() or "模型服务中断，请稍后重试"
+            yield sse_event("error", {"message": detail})
         except asyncio.CancelledError:
             # 客户端断开（点击“停止”或关闭页面）：保存已生成内容后结束
             persist()
@@ -247,7 +248,10 @@ async def chat(
         first_event = None
     except UpstreamError as exc:
         persist()
-        raise UPSTREAM_UNAVAILABLE from exc
+        detail = str(exc).strip() or "模型服务暂时不可用"
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY, detail=detail
+        ) from exc
 
     return StreamingResponse(
         event_stream(),
