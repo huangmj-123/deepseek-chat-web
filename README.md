@@ -18,7 +18,7 @@
 | 会话管理：列表、新建、切换、重命名、删除，标题自动生成 | ✅ 已实现并实测 |
 | 模型切换：DeepSeek-V4.1-Flash 与 DeepSeek-V4-Pro | ✅ 已实现并实测 |
 | GitFlow 分支模型与 main 分支保护 | ✅ 已配置并实测 |
-| Docker 容器化（Dockerfile、Compose 三个容器） | ⚠️ 文件已生成，**未构建、未启动验证** |
+| Docker 容器化（Dockerfile、Compose 三个容器） | ⚠️ 文件已生成且 `docker compose config` 校验通过，但 `docker compose up -d --build` 因镜像拉取受网络代理阻塞而失败，**三容器未启动** |
 
 ## 立即体验（本机开发，不需要 Docker）
 
@@ -52,7 +52,9 @@ docker compose up -d --build
 docker compose ps         # 应看到 mysql、backend、frontend 三个服务
 ```
 
-然后打开 <http://127.0.0.1:8080>。**注意：本项目的容器化文件已生成，但开发期间未执行镜像构建与启动验证。**
+然后打开 <http://127.0.0.1:8080>。
+
+**注意（如实说明）**：本项目的容器化文件已生成，`docker compose config` 校验通过（退出码 0，三个服务、依赖关系、8080→80 端口映射与 `mysql_data` 卷均正确），但 `docker compose up -d --build` 实际执行了三次均失败，`node:24-alpine` 与 `nginx:alpine` 无法从 Docker Hub 拉取（`registry-1.docker.io:443` 连接超时，且 Docker 引擎跑在 WSL 虚拟机内读不到宿主机的系统代理）。**三容器未实际启动，容器化部署未经验证。** 完整报错见 `deliverables/logs/docker-build-errors.txt` 与 `deliverables/logs/docker-up-final.txt`。开发期数据库用的是 SQLite。
 
 ## 切换到真实 DeepSeek API
 
@@ -67,16 +69,20 @@ DEEPSEEK_BASE_URL=https://api.deepseek.com
 
 ## 验证情况（如实说明）
 
-- 后端接口用真实运行的服务逐项实测 19 个场景，全部符合预期：注册（201）、重名（409）、登录、错误密码（401）、带与不带 token 的 `/auth/me`、模型列表、会话新建/列表/重命名/删除、越权与非法 id 均返回 404、空标题返回 422、流式 Markdown、深度思考、联网搜索步骤与来源、模型切换、标题自动生成、历史持久化、上游故障返回 502、非法模型返回 422。
-- 前端用真实浏览器驱动验证，`node tools/verify-app.mjs` 的 13 项检查全部通过，页面无未捕获异常，控制台无报错。
-- 未编写单元测试套件与全量 E2E 回归；未做界面美化与响应式适配。
+三套浏览器验证脚本共 **31 项检查全部通过**，页面无未捕获异常，控制台无报错：
+
+- `node tools/verify-all.mjs`（20 项）：登录页、注册进入聊天界面、会话新建/列表/重命名/切换/删除、模型下拉含两个模型且可切换、开关状态确实提交到聊天请求体、深度思考面板展示与展开收起、联网搜索步骤与来源引用、模型切换生效、Markdown 渲染（标题/列表/表格/代码块/行内代码）、刷新后保持登录、多轮历史消息顺序不颠倒、控制台无报错、无未捕获异常。
+- `node tools/verify-title.mjs`（7 项）：首条消息后标题由「新对话」变为后端生成的标题、刷新后标题仍保持、重新打开会话标题与历史都在、空标题事件不覆盖默认标题。
+- `node tools/verify-title-merge.mjs`（4 项）：手动重命名的标题覆盖本地标题、重命名后新消息不覆盖手动标题、刷新后加载的是后端已保存标题。
+
+后端接口另用 curl 逐项实测：注册 201、重名 409、错误密码 401、越权与非法 id 均 404、删除 204、空标题 422、非法模型 422、上游故障 502；SSE 事件序列为 `meta → delta → title → done`；同一秒创建的消息顺序正确，三轮共 6 条严格交替、`seq` 递增不颠倒。
 
 ## 已知限制
 
-1. **真实 DeepSeek API 未联调**：没有 API key，功能全部用内置的模拟 DeepSeek 服务验证。它按官方接口格式返回，界面与交互真实可用，但内容不是真实模型生成，也不访问真实互联网。
-2. **Docker 未完整构建**：Dockerfile 与 Compose 文件已生成，但未执行 `docker build`，也未启动前端、后端、MySQL 三个容器，容器化部署尚未验证。开发期数据库用的是 SQLite。
-3. **深度思考与联网搜索为模拟数据**：来源链接指向 example.com / example.org 示例网址。
-4. **未做完整自动化测试与界面美化**。
+1. **真实 DeepSeek API 未联调**：没有 API key，功能全部用内置的模拟 DeepSeek 服务验证。它按官方接口格式返回流式内容、思考过程、搜索步骤与来源，界面与交互真实可用，但内容不是真实模型生成，也不访问真实互联网。切换只需在 `.env` 填入 `DEEPSEEK_API_KEY` 并把 `DEEPSEEK_BASE_URL` 设为 `https://api.deepseek.com`，代码无需改动。
+2. **联网搜索为模拟数据**：搜索步骤与来源由模拟服务生成，来源链接指向 example.com / example.org 示例网址，不是真实互联网搜索结果。
+3. **Docker 三容器未启动**：Dockerfile、nginx.conf、compose.yaml、.env.example 均已生成，`docker compose config` 校验通过，但 `docker compose up -d --build` 三次均因镜像拉取受网络代理阻塞而失败，前端、后端、MySQL 三个容器未实际启动，容器化部署未经验证。这是网络与代理环境问题，不是 Dockerfile 或业务代码问题。开发期数据库用的是 SQLite。
+4. **未做完整自动化测试与界面美化**：未编写单元测试套件与全量 E2E 回归，功能正确性以对运行中的服务逐项实测为准；界面为原生 CSS 的简洁实现。
 
 ## 目录结构
 
