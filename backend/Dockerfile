@@ -7,9 +7,14 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-# 先装依赖，利用 Docker 层缓存
+# 先装依赖，利用 Docker 层缓存。
+# 指定国内 PyPI 镜像源并加重试：容器内直连 pypi.org 会出现 SSL 握手超时，
+# 导致个别依赖（如 sqlalchemy）报 "Could not find a version"。
 COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir \
+        -i https://pypi.tuna.tsinghua.edu.cn/simple \
+        --retries 5 --timeout 60 \
+        -r requirements.txt
 
 COPY app ./app
 

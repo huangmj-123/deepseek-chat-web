@@ -1,0 +1,36 @@
+===== 4) docker compose ps（2026-12-23 15:39:01）=====
+NAME           IMAGE           COMMAND                   SERVICE    CREATED          STATUS                    PORTS
+dsc-backend    test-backend    "uvicorn app.main:ap…"   backend    38 seconds ago   Up 27 seconds (healthy)   8000/tcp
+dsc-frontend   test-frontend   "/docker-entrypoint.…"   frontend   38 seconds ago   Up 21 seconds (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+dsc-mysql      mysql:8.4       "docker-entrypoint.s…"   mysql      38 seconds ago   Up 37 seconds (healthy)   3306/tcp, 33060/tcp
+
+--- 仅本项目容器 dsc-* ---
+NAMES          STATUS                    PORTS
+dsc-frontend   Up 21 seconds (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+dsc-backend    Up 27 seconds (healthy)   8000/tcp
+dsc-mysql      Up 38 seconds (healthy)   3306/tcp, 33060/tcp
+
+--- 健康检查详情 ---
+  dsc-mysql      running | health=healthy | restarts=0
+  dsc-backend    running | health=healthy | restarts=0
+  dsc-frontend   running | health=healthy | restarts=0
+
+--- 各容器最近日志 ---
+  [dsc-mysql]
+    2026-12-23T07:38:32.337796Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+    2026-12-23T07:38:32.337846Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+    2026-12-23T07:38:32.340363Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+    2026-12-23T07:38:32.372157Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+    2026-12-23T07:38:32.372252Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+  [dsc-backend]
+    INFO:     Application startup complete.
+    INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+    INFO:     127.0.0.1:33572 - "GET /api/health HTTP/1.1" 200 OK
+    INFO:     127.0.0.1:60214 - "GET /api/health HTTP/1.1" 200 OK
+    INFO:     127.0.0.1:55012 - "GET /api/health HTTP/1.1" 200 OK
+  [dsc-frontend]
+    2026/12/23 07:38:40 [notice] 1#1: start worker process 44
+    2026/12/23 07:38:40 [notice] 1#1: start worker process 45
+    2026/12/23 07:38:40 [notice] 1#1: start worker process 46
+    127.0.0.1 - - [23/Dec/2026:07:38:50 +0000] "GET / HTTP/1.1" 200 803 "-" "Wget" "-"
+    127.0.0.1 - - [23/Dec/2026:07:39:00 +0000] "GET / HTTP/1.1" 200 803 "-" "Wget" "-"
